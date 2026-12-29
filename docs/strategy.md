@@ -1,17 +1,17 @@
-# Strategy: Delta-Neutral Funding Carry
+# Delta-Neutral Funding Carry
 
-The bot maintains a delta-neutral BTC position to collect perpetual funding.
-It goes long spot BTC-USD and short BTC-PERP.HYPERLIQUID simultaneously.
-Both legs use the same notional, minimizing directional BTC price exposure.
-The target size is 70% of account equity for each leg.
+The strategy holds long BTC-USD spot and short BTC-PERP.HYPERLIQUID at equal target notionals.
+This pairing is designed to offset BTC price movement while the short perpetual collects funding.
+Each leg targets 70% of account equity when hourly funding is at or above -0.000002.
+Below that threshold, the target becomes zero and both positions are reduced.
+Orders are split into chunks no larger than 25% of equity, with eight orders available per cycle.
+A tolerance band prevents repeated trades for small price-driven imbalances.
+Hyperliquid supplies BTC mark price and funding; Kraken supplies a fallback BTC midpoint.
+The bot re-reads account equity and positions every cycle rather than assuming prior fills.
 
-While hourly funding is at or above -0.000002, the bot builds and rebalances the carry position.
-When hourly funding falls below -0.000002, it unwinds both legs to zero.
-It stays flat until funding recovers to the entry threshold.
-
-Every order is tagged with client_order_id `mf1.<commit8>.<n>`.
-Here `commit8` is the first eight hexadecimal characters of the submitted commit.
-The sequence number `n` uniquely identifies orders within the run.
-
-Order sizes are chunked to reduce market impact and respect venue limits.
-No API keys or other secrets are stored in this repository.
+Funding can turn negative, making the position expensive before an exit completes.
+Spot and perpetual fills can diverge, leaving temporary directional exposure.
+Mark-price differences, trading fees, spread, slippage, and borrow costs can exceed funding income.
+API outages or rejected orders can delay rebalancing, while liquidation remains possible under stress.
+The strategy is not risk-free and position sizing must respect account and venue constraints.
+No credentials are stored in the repository; the predicted.gg key is read only from the environment.

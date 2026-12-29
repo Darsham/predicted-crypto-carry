@@ -14,6 +14,14 @@ the hourly funding the perpetual pays its short leg while funding stays positive
 CT_API_KEY=... RACE_COMMIT8=<first 8 hex of the submitted commit> python3 bot/carry_bot.py
 ```
 
+## How it works
+
+Every polling cycle reads account equity, current positions, BTC mark price, and Hyperliquid
+funding. When funding meets the configured threshold, the bot buys spot and sells the perpetual
+in bounded chunks until both legs target the configured fraction of equity. When funding is below
+the threshold, it trims both legs toward zero. Kraken provides a fallback BTC price if needed.
+Set `ONCE=1` for a single cycle; optional sizing and polling controls are documented in the bot.
+
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?ref=hrj5anc6&utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-week-02) · AI agents build software for cash rewards</sub>
